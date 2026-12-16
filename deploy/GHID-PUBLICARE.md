@@ -90,7 +90,7 @@ server {
     listen [::]:80;
     server_name timisoara89.geo-spatial.org;
 
-    location /.well-known/acme-challenge/ { root /var/www/html; }
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
     location / { return 301 https://$host$request_uri; }
 }
 
@@ -99,9 +99,9 @@ server {
     listen [::]:443 ssl http2;
     server_name timisoara89.geo-spatial.org;
 
-    # certificatul (vezi pasul 5): Cloudflare Origin Certificate sau Let's Encrypt
-    ssl_certificate     /etc/ssl/cloudflare/geo-spatial.org.pem;
-    ssl_certificate_key /etc/ssl/cloudflare/geo-spatial.org.key;
+    # certificatul Let's Encrypt (pasul 5)
+    ssl_certificate     /etc/letsencrypt/live/timisoara89.geo-spatial.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/timisoara89.geo-spatial.org/privkey.pem;
 
     client_max_body_size 1m;
     access_log /var/log/nginx/timisoara89.access.log;
@@ -126,27 +126,27 @@ sudo ln -s /etc/nginx/sites-available/timisoara89.geo-spatial.org /etc/nginx/sit
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-## 5. Certificatul TLS
+## 5. Certificatul TLS (Let's Encrypt, cu certbot)
 
-Alege una dintre variante.
-
-**A. Cloudflare Origin Certificate (recomandat cînd traficul trece prin Cloudflare).** Dacă aveți deja unul pentru `*.geo-spatial.org` (folosit la alte subdomenii), pune în configurația de mai sus aceleași căi `ssl_certificate` și `ssl_certificate_key`.
-
-Altfel, îl creezi astfel:
-
-1. În Cloudflare mergi la **SSL/TLS → Origin Server → Create Certificate**, pentru `*.geo-spatial.org` și `geo-spatial.org`, valabil 15 ani.
-2. Salvează certificatul în `/etc/ssl/cloudflare/geo-spatial.org.pem` și cheia în `/etc/ssl/cloudflare/geo-spatial.org.key`.
-3. Restrînge accesul la cheie:
+Configurația din pasul 4 cere certificatul înainte să existe. De aceea, **prima dată** pornește site-ul doar pe HTTP:
 
 ```bash
-sudo chmod 600 /etc/ssl/cloudflare/geo-spatial.org.key
+sudo tee /etc/nginx/sites-available/timisoara89.geo-spatial.org > /dev/null <<'EOF'
+server {
+    listen 80;
+    listen [::]:80;
+    server_name timisoara89.geo-spatial.org;
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { proxy_pass http://127.0.0.1:18989; }
+}
+EOF
+sudo mkdir -p /var/www/certbot && sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/certbot -d timisoara89.geo-spatial.org --deploy-hook "systemctl reload nginx"
 ```
 
-**B. Let's Encrypt.** Funcționează și cu proxy-ul Cloudflare pornit, pentru că verificarea se face pe portul 80. Comanda e:
+Pune apoi configurația completă din pasul 4, rulează `sudo nginx -t && sudo systemctl reload nginx` și verifică reînnoirea automată cu `sudo certbot renew --dry-run`.
 
-```bash
-sudo certbot --nginx -d timisoara89.geo-spatial.org
-```
+Dacă certbot nu poate verifica domeniul, pune temporar înregistrarea din Cloudflare pe „DNS only” (norul gri), rulează din nou comanda, apoi treci înregistrarea înapoi pe „Proxied”.
 
 ## 6. Cloudflare
 
