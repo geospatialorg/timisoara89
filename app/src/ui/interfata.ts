@@ -249,6 +249,7 @@ export class Interfata {
   arataImplementare() {
     const a = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
     this.continut.innerHTML = `<h3>Implementare</h3>
+      <p class="proiect">Un proiect ${a('https://geo-spatial.org', 'geo-spatial.org')}</p>
       <p><b>Autor:</b> ${a('https://www.linkedin.com/in/vasilecraciunescu', 'Vasile Crăciunescu')}</p>
       <p><b>Codul sursă:</b> ${a('https://github.com/geospatialorg/timisoara89', 'github.com/geospatialorg/timisoara89')}<br>
         <b>Licență:</b> ${a('https://opensource.org/license/mit', 'MIT')}</p>
@@ -265,9 +266,10 @@ export class Interfata {
       <ul class="tehnologii">
         <li>Relief: Copernicus DEM GLO-30</li>
         <li>Clădiri: ${a('https://overturemaps.org', 'Overture Maps')} și ${a('https://www.openstreetmap.org/copyright', 'OpenStreetMap')} (© contribuitorii OpenStreetMap, ODbL), filtrate după World Settlement Footprint Evolution (DLR) ca să rămînă doar ce exista în 1989</li>
-        <li>Victime, cronologie, dispozitive: extrase din surse publice (lista completă în „Surse”)</li>
+        <li>Victime, cronologie, dispozitive: extrase din surse publice (lista completă în <a href="#surse" class="spre-surse">„Surse”</a>)</li>
       </ul>
       <p class="meta">Găzduire statică: aplicația rulează în întregime în browser.</p>`;
+    this.continut.querySelector('.spre-surse')?.addEventListener('click', (ev) => { ev.preventDefault(); this.arataSurse(); });
     this.panou.classList.toggle('inalt', true); this.restrange(false); this.panou.hidden = false;
   }
 
