@@ -487,6 +487,7 @@ Integrat după cercetare:
   - Cînd mai multe scene cad în același minut, decedații lor sînt amînați înainte ca ceasul să ajungă la ei și intră în contor pe rînd, la momentul fiecăruia.
   - Înainte, la 19:00 pe 17 dec., contorul sărea la 35, apoi scădea la fiecare scenă.
   - Contorul scade doar cînd utilizatorul mută ceasul înapoi (bara de timp, „Anteriorul”).
+  - La fiecare nume afișat contorul crește cu unu, și în modul comemorativ, și la momentele din același minut care nu sînt momente-cheie (de exemplu C088, la 19:00).
 - **În scene sînt doar cei uciși în stradă** (decizia autorului proiectului, 16.12.2026):
   - Cei morți mai tîrziu la spital (`decedat_ulterior_spital` = da, 12 persoane) sînt numărați în contor și apar în „Cei căzuți”, dar fără pată și fără scenă.
   - Excluși din aplicație (`EXCLUSI` în `build_app_data.py`): Ion Moldovanu (26 dec., împușcat accidental), Sorin Savu (22 dec., sinucidere) și Mircea Blându (caz controversat).

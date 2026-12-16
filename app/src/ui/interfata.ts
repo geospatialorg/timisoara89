@@ -160,8 +160,12 @@ export class Interfata {
     for (const id of ids) if (!this.numarati.has(id)) this.amanati.add(id);
     this.actualizeazaContor();
   }
-  elibereaza(...ids: string[]) { for (const id of ids) this.amanati.delete(id); this.actualizeazaContor(); }
-  elibereazaTot() { this.amanati.clear(); this.actualizeazaContor(); }
+  elibereaza(...ids: string[]) {
+    let gasit = false;
+    for (const id of ids) gasit = this.amanati.delete(id) || gasit;
+    if (gasit) this.actualizeazaContor();
+  }
+  elibereazaTot() { if (this.amanati.size) { this.amanati.clear(); this.actualizeazaContor(); } }
   private numarati = new Set<string>();
 
   private actualizeazaContor() {

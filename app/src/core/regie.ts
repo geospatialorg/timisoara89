@@ -74,9 +74,10 @@ export class Regie {
    * Înainte ca ceasul să ajungă la minutul T: decedații tuturor scenelor încă neredate din T (de la `p` încolo) se amînă,
    * ca să nu intre în contor odată cu ceasul și să fie apoi scoși de propria scenă (contorul ar scădea).
    */
-  private amanaMinutul(T: number) {
+  private amanaMinutul(T: number, toate = false) {
+    // în redare se deschid doar momentele-cheie; „Următorul” trece și prin cele cu victime (ex. C088 la 19:00)
     const ids: string[] = [];
-    for (const q of this.puncte) if (q.t === T && q.ev && q.ev.importanta === 1 && !this.redate.has(q)) ids.push(...this.decedatiScena(q.ev));
+    for (const q of this.puncte) if (q.t === T && q.ev && (toate || q.ev.importanta === 1) && !this.redate.has(q)) ids.push(...this.decedatiScena(q.ev));
     this.ui.amana(ids);
   }
 
@@ -169,10 +170,11 @@ export class Regie {
           return;
         }
         if (p.vi?.nume && this.comemorativ) void this.ui.numeEfemer(p.vi, this.miscareRedusa);
+        if (p.ev) this.ui.elibereaza(...this.decedatiScena(p.ev)); // moment trecut fără scenă: ai lui intră în contor acum
       }
       this.t = t1;
       this.ui.seteazaTimp(t1);
-      this.minutInCurs = null; this.redate.clear();
+      this.minutInCurs = null; this.redate.clear(); this.ui.elibereazaTot();
       if (t1 >= 11 * 1440) this.seteazaRedare(false);
     }
 
@@ -383,7 +385,7 @@ export class Regie {
       this.minutInCurs = e.t; this.redate.clear();
       const k = p ? this.puncte.indexOf(p) : -1;
       for (const q of this.puncte) if (q.t === e.t && this.puncte.indexOf(q) < k) this.redate.add(q);
-      this.amanaMinutul(e.t); // înainte ca ceasul să numere minutul scenei
+      this.amanaMinutul(e.t, true); // înainte ca ceasul să numere minutul scenei
       if (p) this.redate.add(p);
       this.t = e.t; this.ui.seteazaTimp(e.t);
       void this.scena(e, this.redare, directa);
@@ -401,15 +403,19 @@ export class Regie {
     const g0 = this.generatie;
     this.ui.momentScena = e;
     this.ui.arataEveniment(e);
+    const ale = this.decedatiScena(e); // variabilă locală: o secvență întreruptă nu atinge momentul care a urmat
     try {
       await this.camera.zboara({ x: e.x!, z: e.z!, dist: 1600, inclinare: INCLINARE_HARTA, azimut: 0 }, this.miscareRedusa ? 0.01 : 2.5, false);
-      for (const id of e.victime) {
-        const v = this.date.victime.find((x) => x.id === id);
+      // fiecare decedat intră în contor odată cu numele lui (amînat de laMoment, eliberat aici)
+      this.ui.amana(ale);
+      for (const id of ale) {
+        const v = this.date.victime.find((x) => x.id === id)!;
         if (g0 !== this.generatie) return;
-        if (v?.statut.startsWith('decedat')) await this.ui.numeEfemer(v, this.miscareRedusa);
+        this.ui.elibereaza(id);
+        await this.ui.numeEfemer(v, this.miscareRedusa);
       }
     } finally {
-      if (g0 === this.generatie) this.seteazaSecventa(false);
+      if (g0 === this.generatie) { this.ui.elibereaza(...ale); this.seteazaSecventa(false); } // întrerupt: laMoment a mutat ceasul și a golit amînările
     }
   }
 
