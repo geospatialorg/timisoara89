@@ -69,6 +69,7 @@ export class Interfata {
   private momente: Eveniment[];
   /** momentul a cărui scenă e deschisă: saltul pornește de la el, nu de la ceas */
   momentScena: Eveniment | null = null;
+  private ultimMoment: Eveniment | null = null;
 
   constructor(private date: DateIstorice) {
     this.decedati = date.victime.filter((v) => v.statut.startsWith('decedat') && v.t !== null)
@@ -134,7 +135,9 @@ export class Interfata {
   /** Momentul cu scenă dinaintea (-1) sau de după (1) momentul curent. */
   vecin(dir: 1 | -1): Eveniment | undefined {
     // dintr-o scenă: vecinul din listă (și momentele din același minut au rîndul lor)
-    const i = this.momentScena ? this.momente.indexOf(this.momentScena) : -1;
+    // după „Înapoi”, cu ceasul încă în minutul ei, ultima scenă rămîne reperul (C087 → C090, ambele la 19:00)
+    const reper = this.momentScena ?? (this.ultimMoment && Math.abs(this.ultimMoment.t - this.tCurent) < 0.02 ? this.ultimMoment : null);
+    const i = reper ? this.momente.indexOf(reper) : -1;
     if (i >= 0) return this.momente[i + dir];
     const ref = this.tCurent;
     return dir > 0 ? this.momente.find((e) => e.t > ref + 0.01 && e !== this.momentScena)
@@ -149,22 +152,31 @@ export class Interfata {
     }
   }
 
-  /** Victimele unei scene intră în contor abia în momentul lor; `[]` le eliberează pe toate. */
-  amana(ids: string[]) { this.amanati = new Set(ids); this.actualizeazaContor(); }
-  elibereaza(id: string) { this.amanati.delete(id); this.actualizeazaContor(); }
+  /**
+   * Victimele unei scene intră în contor abia în momentul lor. Se amînă însă doar cele încă nenumărate:
+   * cine a intrat o dată în contor nu mai iese (cît timp ceasul merge înainte, contorul nu scade niciodată).
+   */
+  amana(ids: string[]) {
+    for (const id of ids) if (!this.numarati.has(id)) this.amanati.add(id);
+    this.actualizeazaContor();
+  }
+  elibereaza(...ids: string[]) { for (const id of ids) this.amanati.delete(id); this.actualizeazaContor(); }
+  elibereazaTot() { this.amanati.clear(); this.actualizeazaContor(); }
+  private numarati = new Set<string>();
 
   private actualizeazaContor() {
     let n = 0;
+    this.numarati.clear();
     for (const [t, k, id] of this.decedati) {
       if (t > this.tCurent) break;
-      if (!this.amanati.has(id)) n += k;
+      if (!this.amanati.has(id)) { n += k; this.numarati.add(id); }
     }
     $('contor-decedati').innerHTML = n ? `<b>${n}</b> ${n === 1 ? 'decedat' : n < 20 ? 'decedați' : 'de decedați'}` : '';
   }
 
   modScena(scena: boolean) {
     $('btn-inapoi').hidden = !scena;
-    if (!scena) { this.momentScena = null; this.sfarsitScena(false); }
+    if (!scena) { if (this.momentScena) this.ultimMoment = this.momentScena; this.momentScena = null; this.sfarsitScena(false); }
     this.actualizeazaSalt();
   }
 

@@ -63,6 +63,22 @@ export class Regie {
    */
   private minutInCurs: number | null = null;
   private redate = new Set<Punct>();
+  /** decedații scenei deschise (amînați în contor pînă la momentul fiecăruia) */
+  private victimeScena: string[] = [];
+
+  private decedatiScena(e: Eveniment): string[] {
+    return e.victime.filter((id) => this.date.victime.find((v) => v.id === id)?.statut.startsWith('decedat'));
+  }
+
+  /**
+   * Înainte ca ceasul să ajungă la minutul T: decedații tuturor scenelor încă neredate din T (de la `p` încolo) se amînă,
+   * ca să nu intre în contor odată cu ceasul și să fie apoi scoși de propria scenă (contorul ar scădea).
+   */
+  private amanaMinutul(T: number) {
+    const ids: string[] = [];
+    for (const q of this.puncte) if (q.t === T && q.ev && q.ev.importanta === 1 && !this.redate.has(q)) ids.push(...this.decedatiScena(q.ev));
+    this.ui.amana(ids);
+  }
 
   constructor(private date: DateIstorice, private camera: Camera, private teren: Teren,
               private cladiri: Cladiri, private ui: Interfata, private materialeNoapte: THREE.ShaderMaterial[]) {
@@ -121,7 +137,7 @@ export class Regie {
 
   seteazaTimp(t: number) {
     this.t = t;
-    if (t !== this.minutInCurs) { this.minutInCurs = null; this.redate.clear(); } // mutare pe bară
+    if (t !== this.minutInCurs) { this.minutInCurs = null; this.redate.clear(); this.ui.elibereazaTot(); } // mutare pe bară
     for (const p of this.puncte) this.pete.seteaza(p.i, p.t <= t ? 'demult' : 'ascuns', this.ceas);
     this.ui.seteazaTimp(t);
   }
@@ -146,6 +162,7 @@ export class Regie {
         this.redate.add(p);
         this.pete.seteaza(p.i, 'acum', sec);
         if (p.ev && p.ev.importanta === 1 && !this.comemorativ) {
+          this.redate.delete(p); this.amanaMinutul(p.t); this.redate.add(p);
           this.t = p.t; this.ui.seteazaTimp(p.t);
           this.minutInCurs = p.t;
           void this.scena(p.ev, true);
@@ -213,7 +230,8 @@ export class Regie {
     const victime = e.victime.map((id) => this.date.victime.find((v) => v.id === id)).filter((v): v is Victima => !!v && v.statut.startsWith('decedat'));
     // petele lor apar abia în momentul fiecăreia
     for (const v of victime) { const q = this.puncte.find((q) => q.vi === v); if (q) this.pete.seteaza(q.i, 'ascuns', this.ceas); }
-    this.ui.amana(victime.map((v) => v.id)); // în contor intră abia în momentul lor
+    this.victimeScena = victime.map((v) => v.id);
+    this.ui.amana(this.victimeScena); // în contor intră abia în momentul lor (doar cei încă nenumărați)
     let cadru: Cadru | void = undefined;
     if (this.compune) {
       cadru = await this.compune(e, victime.map((v) => {
@@ -256,7 +274,7 @@ export class Regie {
       if (g === this.generatie && !this.miscareRedusa) await this.camera.zboara(vedere, 2.6, false);
     } else await pauza(auto ? 6000 : 0);
     if (g0 !== this.generatie) return; // „Înapoi” a preluat între timp
-    this.ui.amana([]);
+    this.ui.elibereaza(...this.victimeScena); this.victimeScena = [];
     this.seteazaSecventa(false);
     if (auto && this.redare) await this.inapoi();
     else this.ui.sfarsitScena(true); // animațiile s-au terminat: utilizatorul poate trece mai departe
@@ -305,7 +323,7 @@ export class Regie {
     this.seteazaSecventa(false); // scoate și pauza
     this.sunetLiniste?.(false);
     this.sunetIese?.();
-    this.ui.amana([]);
+    this.ui.elibereaza(...this.victimeScena); this.victimeScena = [];
     this.ui.sfarsitScena(false);
     this.goleste?.();
   }
@@ -319,7 +337,7 @@ export class Regie {
     this.sunetIese?.();
     this.ui.sfarsitScena(false);
     this.seteazaSecventa(true);
-    this.ui.amana([]);
+    this.ui.elibereaza(...this.victimeScena); this.victimeScena = [];
     this.camera.ocupat = true;
     this.ridicareTinta = 0;
     await pauza(this.miscareRedusa ? 100 : 1200);
@@ -361,11 +379,13 @@ export class Regie {
       this.seteazaTimp(e.t - 0.01);
       const p = this.puncte.find((q) => q.ev === e);
       if (p) this.pete.seteaza(p.i, 'acum', this.ceas);
-      this.t = e.t; this.ui.seteazaTimp(e.t);
       // momentele din același minut aflate după acesta în listă se redau după scenă
       this.minutInCurs = e.t; this.redate.clear();
-      const k = this.puncte.indexOf(p!);
-      for (const q of this.puncte) if (q.t === e.t && this.puncte.indexOf(q) <= k) this.redate.add(q);
+      const k = p ? this.puncte.indexOf(p) : -1;
+      for (const q of this.puncte) if (q.t === e.t && this.puncte.indexOf(q) < k) this.redate.add(q);
+      this.amanaMinutul(e.t); // înainte ca ceasul să numere minutul scenei
+      if (p) this.redate.add(p);
+      this.t = e.t; this.ui.seteazaTimp(e.t);
       void this.scena(e, this.redare, directa);
     } finally { this.saltInCurs = false; }
   }
