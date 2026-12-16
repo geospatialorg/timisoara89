@@ -1,0 +1,1 @@
+{"format": "pachet1", "nr": 634, "tablouri": {"featVert": {"tip": "u32", "offset": 0, "lungime": 635}, "xy": {"tip": "f32", "offset": 2540, "lungime": 14326}, "tip": {"tip": "u8", "offset": 59844, "lungime": 634}}}

@@ -1,0 +1,97 @@
+# CI: la fiecare push și pull request, verificarea tipurilor și build-ul de producție.
+# CD: la fiecare push pe main, imaginea Docker urcă în GHCR și e pornită pe server (85.120.206.113).
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGINE: ghcr.io/geospatialorg/timisoara89
+
+jobs:
+  build:
+    name: Verificare și build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build   # tsc --noEmit && vite build
+
+  imagine:
+    name: Imaginea Docker (GHCR)
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGINE }}:latest
+            ${{ env.IMAGINE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publicare:
+    name: Publicare pe server
+    needs: imagine
+    runs-on: ubuntu-latest
+    environment:
+      name: productie
+      url: https://timisoara89.geo-spatial.org
+    permissions:
+      contents: read
+      packages: read
+    env:
+      DIR: /storage/apps/timisoara89
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cheia SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Copiază docker-compose.yml
+        run: |
+          scp -i ~/.ssh/id_deploy -P "${{ secrets.DEPLOY_PORT || 22 }}" deploy/docker-compose.yml \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:$DIR/docker-compose.yml"
+      - name: Pornește versiunea nouă
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "${{ secrets.DEPLOY_PORT || 22 }}" "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+            "set -e
+             cd $DIR
+             echo '${{ secrets.GITHUB_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+             echo 'TAG=${{ github.sha }}' > .env   # și o repornire manuală rămîne pe versiunea publicată
+             docker compose pull
+             docker compose up -d --remove-orphans
+             docker logout ghcr.io
+             docker image prune -f
+             for i in \$(seq 1 20); do curl -fsS http://127.0.0.1:18989/healthz && exit 0; sleep 2; done
+             echo 'containerul nu răspunde pe 127.0.0.1:18989' >&2; exit 1"

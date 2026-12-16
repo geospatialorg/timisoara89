@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b0b" />
+    <title>Timișoara, 16–25 decembrie 1989</title>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-68DEKWGBTM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-68DEKWGBTM");
+    </script>
+    <meta name="description" content="Reconstituire memorială a Revoluției de la Timișoara, 16–25 decembrie 1989" />
+    <link rel="stylesheet" href="./src/ui/style.css" />
+  </head>
+  <body>
+    <canvas id="scena" aria-label="Harta Timișoarei din decembrie 1989"></canvas>
+
+    <div id="etichete" aria-hidden="true"></div>
+    <div id="vigneta" aria-hidden="true"></div>
+
+    <section id="deschidere" class="ecran">
+      <div class="deschidere-continut">
+        <h1>Timișoara, 16–25 decembrie</h1>
+        <p class="sub">În memoria celor uciși și răniți.</p>
+        <p class="avertisment">
+          Reconstituirea arată locurile și orele în care s-au desfășurat evenimentele din decembrie ’89 la Timișoara. Glorie eroilor!
+        </p>
+        <div class="optiuni" role="group" aria-label="Opțiuni">
+          <label class="comutator" data-explicatie="Harta rămîne 2D, văzută de sus: fără scene 3D și fără reconstituirea împușcărilor. Apar doar locurile, pe rînd, și numele celor căzuți.">
+            <input type="checkbox" id="opt-comemorativ" aria-describedby="explicatie-optiune" />
+            <span class="cutie" aria-hidden="true"></span><span class="eticheta">Mod comemorativ</span>
+          </label>
+          <label class="comutator" data-explicatie="Fără zboruri lungi ale camerei: trecerile dintre hartă și scene se fac aproape pe loc, iar camera nu se mai rotește singură în scene.">
+            <input type="checkbox" id="opt-miscare" aria-describedby="explicatie-optiune" />
+            <span class="cutie" aria-hidden="true"></span><span class="eticheta">Mișcare redusă</span>
+          </label>
+          <label class="comutator" data-explicatie="În scene se aud mulțimea, scandările zilei, împușcăturile și blindatele: sunet sintetizat, nu înregistrări. Se poate opri oricînd (butonul „Sunet” sau tasta M).">
+            <input type="checkbox" id="opt-sunet" checked aria-describedby="explicatie-optiune" />
+            <span class="cutie" aria-hidden="true"></span><span class="eticheta">Sunet</span>
+          </label>
+        </div>
+        <p id="explicatie-optiune" class="explicatie" aria-live="polite"></p>
+        <button id="intra" disabled>Se încarcă harta…</button>
+        <p class="nota-date">Versiune de lucru. Majoritatea materialelor au fost prelucrate automat, așa că pot apărea erori importante de poziționare. Unele dintre materialele consultate sînt ele însele contradictorii. În scene am încercat să păstrăm doar clădirile din perioada respectivă, ceea ce a fost dificil în lipsa unor hărți din acea vreme. Unele locuri, străzi și piețe și-au schimbat între timp numele; am încercat să le reconstituim corect, dar nu garantăm corectitudinea lor. Așteptăm semnale pentru corecturi și completări la <a href="mailto:contact@geo-spatial.org">contact@geo-spatial.org</a>.</p>
+      </div>
+    </section>
+
+    <header id="antet" hidden>
+      <div class="titlu">Timișoara · decembrie 1989</div>
+      <div id="ceas" aria-live="polite"></div>
+      <div id="contor-decedati"></div>
+    </header>
+
+    <aside id="panou" hidden>
+      <button id="panou-maner" aria-expanded="true" aria-controls="panou-continut" aria-label="Restrînge sau extinde panoul"></button>
+      <button id="panou-inchide" aria-label="Închide">×</button>
+      <div id="panou-continut"></div>
+    </aside>
+
+    <nav id="comenzi" hidden>
+      <button id="btn-meniu" aria-expanded="false" aria-label="Meniu"><span aria-hidden="true">☰</span> Meniu</button>
+      <button id="btn-inapoi" hidden>↑ Înapoi la hartă</button>
+      <button id="btn-sunet" aria-pressed="true" title="Sunetul scenelor, sintetizat (tasta M)">Sunet pornit</button>
+      <button id="btn-cronologie">Cronologie</button>
+      <button id="btn-pomelnic">Cei căzuți</button>
+      <button id="btn-surse">Surse</button>
+      <button id="btn-implementare">Implementare</button>
+      <button id="btn-contact">Contact</button>
+    </nav>
+
+    <div id="sfarsit-scena" hidden role="status">
+      <span>Scena s-a încheiat.</span>
+      <button id="sfarsit-urmator"><span class="lung">Momentul următor</span><span class="scurt">Următorul</span> ▶|</button>
+      <button id="sfarsit-harta">↑ <span class="lung">Înapoi la hartă</span><span class="scurt">Harta</span></button>
+    </div>
+
+    <footer id="cronologie" hidden>
+      <button id="btn-inapoi-moment" class="salt" aria-label="Momentul anterior">|◀</button>
+      <button id="btn-play" aria-label="Redă">▶</button>
+      <button id="btn-inainte-moment" class="salt" aria-label="Momentul următor">▶|</button>
+      <select id="viteza" aria-label="Viteza">
+        <option value="60">×60</option>
+        <option value="600" selected>×600</option>
+        <option value="3600">×3600</option>
+      </select>
+      <div id="bara">
+        <div id="bara-zile"></div>
+        <div id="bara-evenimente"></div>
+        <input id="bara-timp" type="range" min="0" max="1" step="0.0001" value="0" aria-label="Momentul din cronologie" />
+      </div>
+    </footer>
+
+    <section id="pomelnic" class="ecran" hidden>
+      <div class="pomelnic-continut">
+        <button id="pomelnic-inchide" aria-label="Închide">×</button>
+        <h2>Cei căzuți</h2>
+        <p class="nota-date">Listă provizorie, extrasă automat din Bălan (2011), Constantinescu (2009) și Rechizitoriul din 2019. Nu a fost încă verificată rînd cu rînd.</p>
+        <ol id="pomelnic-lista"></ol>
+      </div>
+    </section>
+
+    <div id="nume-victima" aria-live="polite"></div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

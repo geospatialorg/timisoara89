@@ -1,0 +1,25 @@
+# --- dependențe și build ---
+node_modules/
+app/dist/
+__pycache__/
+*.pyc
+.DS_Store
+
+# --- nu se publică ---
+# surse protejate de drepturi de autor (cărți, rechizitoriu, prezentări)
+*.pdf
+*.gsheet
+# fotografii fără drepturi clarificate
+fotografii/
+# date brute mari (DEM, OSM, Overture, WSF) și proiecte GIS de lucru
+date/
+*.gpkg
+*.qgz
+# cercetarea: registrul victimelor conține numele răniților (GDPR); textele extrase din surse sînt protejate
+cercetare/
+# setări locale
+.claude/
+.env
+# scripturile de extragere și gazetarul au date despre răniți scrise direct în cod (nume, vîrstă, profesie)
+scripts/extragere/
+scripts/gazetar/

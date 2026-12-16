@@ -1,0 +1,24 @@
+{
+  "name": "timisoara-1989",
+  "private": true,
+  "license": "MIT",
+  "author": "Vasile Crăciunescu",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Timișoara, decembrie 1989 — reconstituire memorială",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "earcut": "^3.0.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "descriere": "Teren aproximativ Timișoara (DSM Copernicus GLO-30 filtrat), pentru Three.js",
+  "sursa": "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 și © Airbus Defence and Space GmbH 2014-2018, furnizat în cadrul programului Copernicus al UE; subset din COG-ul geo-spatial.org",
+  "crs_sursa": "EPSG:3844",
+  "rezolutie_m": 25.0,
+  "latime_px": 588,
+  "inaltime_px": 540,
+  "extent_stereo70": {
+    "xmin": 199600,
+    "ymin": 473000,
+    "xmax": 214300,
+    "ymax": 486500
+  },
+  "origine_locala_stereo70": {
+    "E": 206586.0,
+    "N": 479616.0,
+    "loc": "Piața Operei"
+  },
+  "extent_local": {
+    "xmin": -6986.0,
+    "xmax": 7714.0,
+    "zmin": -6884.0,
+    "zmax": 6616.0
+  },
+  "fisier_brut": "teren_25m.u16 (uint16 little-endian, rînd cu rînd)",
+  "codare": "uint16; altitudine_m = alt_min + v/65535 * (alt_max - alt_min); rîndul 0 = nord",
+  "alt_min_m": 82.0,
+  "alt_max_m": 104.0,
+  "alt_origine_m": 89.16196878328425,
+  "parametri_teren": {
+    "percentila": 3,
+    "fereastra_px": 17,
+    "plafon_fereastra_px": 81,
+    "plafon_m": 3.0,
+    "sigma_px": 2.5
+  }
+}

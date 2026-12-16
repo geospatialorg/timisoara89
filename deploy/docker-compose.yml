@@ -1,0 +1,21 @@
+# Pe server: /storage/apps/timisoara89/docker-compose.yml (îl copiază CI-ul la fiecare publicare).
+# Portul 18989 e legat doar la 127.0.0.1: din afară se intră numai prin nginx-ul de pe mașină.
+services:
+  timisoara89:
+    image: ghcr.io/geospatialorg/timisoara89:${TAG:-latest}
+    container_name: timisoara89
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18989:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

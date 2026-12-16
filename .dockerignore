@@ -1,0 +1,6 @@
+# în imagine intră doar aplicația (app/) și configurația nginx
+*
+!app/
+!deploy/nginx-container.conf
+app/node_modules
+app/dist

@@ -1,0 +1,1 @@
+{"format": "pachet1", "nr": 1557, "tablouri": {"featInel": {"tip": "u32", "offset": 0, "lungime": 1558}, "inelVert": {"tip": "u32", "offset": 6232, "lungime": 2739}, "xy": {"tip": "f32", "offset": 17188, "lungime": 150648}, "clasa": {"tip": "u8", "offset": 619780, "lungime": 1557}}}
