@@ -57,6 +57,12 @@ export class Regie {
   private generatie = 0;      // crește la „Înapoi”: secvența de momente în curs se oprește
   /** pauza unei scene în curs: ceasul scenei, zborurile și așteptările stau pe loc */
   private pauzat = false;
+  /**
+   * Mai multe momente-cheie pot cădea în același minut (C094 și C120 la 19:30; C086, C087, C090 la 19:00).
+   * Cînd o scenă întrerupe redarea, minutul ei rămîne „în curs”: după scenă se redau și celelalte puncte ale lui.
+   */
+  private minutInCurs: number | null = null;
+  private redate = new Set<Punct>();
 
   constructor(private date: DateIstorice, private camera: Camera, private teren: Teren,
               private cladiri: Cladiri, private ui: Interfata, private materialeNoapte: THREE.ShaderMaterial[]) {
@@ -115,6 +121,7 @@ export class Regie {
 
   seteazaTimp(t: number) {
     this.t = t;
+    if (t !== this.minutInCurs) { this.minutInCurs = null; this.redate.clear(); } // mutare pe bară
     for (const p of this.puncte) this.pete.seteaza(p.i, p.t <= t ? 'demult' : 'ascuns', this.ceas);
     this.ui.seteazaTimp(t);
   }
@@ -134,10 +141,13 @@ export class Regie {
       const t0 = this.t;
       const t1 = Math.min(t0 + (dt * this.viteza) / 60, 11 * 1440);
       for (const p of this.puncte) {
-        if (p.t <= t0 || p.t > t1) continue;
+        const dinMinutulInCurs = p.t === t0 && t0 === this.minutInCurs;
+        if (!(dinMinutulInCurs || (p.t > t0 && p.t <= t1)) || this.redate.has(p)) continue;
+        this.redate.add(p);
         this.pete.seteaza(p.i, 'acum', sec);
         if (p.ev && p.ev.importanta === 1 && !this.comemorativ) {
           this.t = p.t; this.ui.seteazaTimp(p.t);
+          this.minutInCurs = p.t;
           void this.scena(p.ev, true);
           return;
         }
@@ -145,6 +155,7 @@ export class Regie {
       }
       this.t = t1;
       this.ui.seteazaTimp(t1);
+      this.minutInCurs = null; this.redate.clear();
       if (t1 >= 11 * 1440) this.seteazaRedare(false);
     }
 
@@ -351,6 +362,10 @@ export class Regie {
       const p = this.puncte.find((q) => q.ev === e);
       if (p) this.pete.seteaza(p.i, 'acum', this.ceas);
       this.t = e.t; this.ui.seteazaTimp(e.t);
+      // momentele din același minut aflate după acesta în listă se redau după scenă
+      this.minutInCurs = e.t; this.redate.clear();
+      const k = this.puncte.indexOf(p!);
+      for (const q of this.puncte) if (q.t === e.t && this.puncte.indexOf(q) <= k) this.redate.add(q);
       void this.scena(e, this.redare, directa);
     } finally { this.saltInCurs = false; }
   }

@@ -133,7 +133,10 @@ export class Interfata {
 
   /** Momentul cu scenă dinaintea (-1) sau de după (1) momentul curent. */
   vecin(dir: 1 | -1): Eveniment | undefined {
-    const ref = this.momentScena?.t ?? this.tCurent;
+    // dintr-o scenă: vecinul din listă (și momentele din același minut au rîndul lor)
+    const i = this.momentScena ? this.momente.indexOf(this.momentScena) : -1;
+    if (i >= 0) return this.momente[i + dir];
+    const ref = this.tCurent;
     return dir > 0 ? this.momente.find((e) => e.t > ref + 0.01 && e !== this.momentScena)
       : [...this.momente].reverse().find((e) => e.t < ref - 0.01 && e !== this.momentScena);
   }

@@ -480,6 +480,8 @@ Integrat după cercetare:
   - **Modul comemorativ e strict 2D** (`momentComemorativ` în `regie.ts`): fără scene 3D; camera coboară de sus spre loc, panoul arată momentul, iar numele apar pe rînd.
 - **Contact:** formular Web3Forms, trimis prin `fetch` fără să părăsim aplicația, cu cîmp-capcană `botcheck`. **Implementare:** autorul, codul sursă (github.com/geospatialorg/timisoara89), licența MIT (`LICENSE`), tehnologiile și datele.
 - **Etichetele de după 1989** sînt scoase din hartă (`ANACRONIC` în `construieste_oras.py`): străzile „Martir …”, „Piața Consiliul Europei”, Family Plaza, Hornbach Pumptrack.
+- **Prima victimă:** Rozalia-Irma Popescu (V188, momentul C120) e la 17 dec., 14:30, după Cronologia Memorialului (S320: str. Pestalozzi, lîngă Podul Decebal, „prima victimă a Revoluției”). Înainte era „seara”, deci 19:30. Decesul neatribuit din bilanțul lui Bălan (V213) intră în contor de la 16:45, nu de la 12:00.
+- **Momente în același minut:** redarea și butoanele „Următorul/Anteriorul” trec prin toate momentele-cheie dintr-un minut (de exemplu C086, C087 și C090 la 19:00). Înainte se juca doar primul.
 - **În scene sînt doar cei uciși în stradă** (decizia autorului proiectului, 16.12.2026):
   - Cei morți mai tîrziu la spital (`decedat_ulterior_spital` = da, 12 persoane) sînt numărați în contor și apar în „Cei căzuți”, dar fără pată și fără scenă.
   - Excluși din aplicație (`EXCLUSI` în `build_app_data.py`): Ion Moldovanu (26 dec., împușcat accidental), Sorin Savu (22 dec., sinucidere) și Mircea Blându (caz controversat).

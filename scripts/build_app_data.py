@@ -59,6 +59,11 @@ LEGATURI_MANUALE = {
 PERIOADA_ZILEI = {"dimineața": "dimineața", "ziua": "prânz", "seara": "seara", "noaptea": "noaptea", "după-amiaza": "după-amiaza"}
 
 
+# V213: decesul neatribuit din bilanțul lui Bălan pentru 17 dec. (64 de împușcați). Fără oră, ar cădea la 12:00 și ar
+# apărea în contor înaintea Rozaliei-Irma Popescu (14:30, prima victimă); împușcăturile mortale încep la 16:45.
+ORA_CONTOR = {"V213": (2 * 1440 + 16 * 60 + 45, "ora necunoscută (împușcat în 17 dec.)")}
+
+
 def interval_ora(r, t):
     """Intervalul (minute) în care sursa pune împușcarea: „~23:00” → ±20 min, „după 19:00” → 19:00–23:00,
     „(16:00-18:00)” → 16:00–18:00, „seara” → 17:00–23:59, „noaptea 17/18” → 21:00–04:00, „ora 1,50” → 01:50."""
@@ -474,6 +479,8 @@ def main():
             print(f"exclus: {r['id']} — {EXCLUSI[r['id']]}")
             continue
         t, ora_txt, _ = minute(r["data"], r["ora"])
+        if r["id"] in ORA_CONTOR:  # rînduri de bilanț fără oră: intră în contor de la ora la care puteau avea loc
+            t, ora_txt = ORA_CONTOR[r["id"]]
         x, z = xz(r)
         decedat = r["statut"].startswith("decedat")
         nr = int(num(r.get("numar_persoane")) or 1)
