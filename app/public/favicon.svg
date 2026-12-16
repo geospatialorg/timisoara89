@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Timișoara, 16–25 decembrie 1989</title>
+  <defs>
+    <mask id="gaura"><rect width="64" height="64" rx="10" fill="#fff"/><circle cx="32" cy="32" r="12.5" fill="#000"/></mask>
+  </defs>
+  <g mask="url(#gaura)">
+    <rect width="22" height="64" fill="#002b7f"/>
+    <rect x="21" width="22" height="64" fill="#fcd116"/>
+    <rect x="42" width="22" height="64" fill="#ce1126"/>
+  </g>
+</svg>

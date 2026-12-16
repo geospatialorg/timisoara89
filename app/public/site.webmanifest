@@ -1,0 +1,14 @@
+{
+  "name": "Timișoara, 16–25 decembrie 1989",
+  "short_name": "Timișoara 1989",
+  "description": "Reconstituire memorială a Revoluției de la Timișoara, 16–25 decembrie 1989",
+  "lang": "ro",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111110",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
