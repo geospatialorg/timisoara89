@@ -95,9 +95,8 @@ server {
 }
 
 server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    http2 on;                      # pentru nginx < 1.25.1: șterge rîndul și scrie „listen 443 ssl http2;”
+    listen 443 ssl http2;          # pe nginx ≥ 1.25.1 merge și așa (cu un avertisment), sau „listen 443 ssl;” + „http2 on;”
+    listen [::]:443 ssl http2;
     server_name timisoara89.geo-spatial.org;
 
     # certificatul (vezi pasul 5): Cloudflare Origin Certificate sau Let's Encrypt
