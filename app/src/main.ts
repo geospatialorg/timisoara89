@@ -204,6 +204,14 @@ async function start() {
     }
     camera.actualizeaza(acum);
     regie.actualizeaza(dt, acum);
+    // în scenă, clădirile dintre cameră și punctul privit (grupul din focus) devin translucide
+    {
+      const u = uniformeCladiri, cs = camera.s;
+      u.uTinta.value.set(cs.x, cs.y + 1.6, cs.z);
+      u.uRazaTinta.value = Math.min(Math.max(cs.dist * 0.16, 7), 45);
+      const tinta = camera.mod === 'scena' ? 1 : 0;
+      u.uTranslucid.value += (tinta - u.uTranslucid.value) * Math.min(dt * 2.5, 1);
+    }
     renderer.setClearColor(regie.culoareFundal());
     renderer.render(scena, camera.cam);
     if (acum - ultimaEticheta > 60) {

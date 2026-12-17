@@ -16,6 +16,10 @@ export const uniformeCladiri = {
   uSoare: { value: new THREE.Vector3(-0.5, 0.75, 0.45).normalize() },
   uNoapte: { value: 0 },
   uVerificare: { value: 0 },
+  // punctul privit în scenă (grupul din focus): ce stă între cameră și el devine translucid
+  uTinta: { value: new THREE.Vector3() },
+  uRazaTinta: { value: 12 },
+  uTranslucid: { value: 0 },
 };
 
 const VARF = /* glsl */ `
@@ -44,6 +48,33 @@ const VARF = /* glsl */ `
     vStatus = aStatus;
     vInalt = position.y * k;
     gl_Position = projectionMatrix * viewMatrix * w;
+  }
+`;
+
+/**
+ * Clădirile dintre cameră și punctul privit devin translucide (rarefiere în model Bayer, fără sortare).
+ * Zona e un con de la cameră spre țintă, mai larg lîngă țintă, cu margini moi.
+ */
+const TRANSLUCID = /* glsl */ `
+  uniform vec3 uTinta;
+  uniform float uRazaTinta;
+  uniform float uTranslucid;
+  float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+  float bayer8(vec2 a) { return (bayer2(0.25 * a) * 0.25 + bayer2(0.5 * a)) * 0.25 + bayer2(a); }
+  // 1 = opac; pînă la ~0.15 pe linia dintre cameră și țintă
+  float opacitateFocus(vec3 p, float inalt) {
+    if (uTranslucid < 0.01 || inalt < 0.6) return 1.0; // amprentele plate și solul rămîn
+    vec3 ab = uTinta - cameraPosition;
+    float s = dot(p - cameraPosition, ab) / dot(ab, ab);
+    if (s <= 0.0 || s >= 1.0) return 1.0;
+    float r = uRazaTinta * (0.3 + 0.7 * s);
+    float d = distance(p, cameraPosition + ab * s);
+    float k = 1.0 - smoothstep(r * 0.55, r, d);
+    k *= smoothstep(0.0, 0.08, s) * (1.0 - smoothstep(0.96, 1.0, s));
+    return 1.0 - 0.85 * k * uTranslucid;
+  }
+  void rarefiere(float o) {
+    if (o < 0.999 && bayer8(gl_FragCoord.xy) > o) discard;
   }
 `;
 
@@ -78,6 +109,7 @@ export function materialCladiri() {
       ${ZGOMOT}
       ${CEATA}
       ${ASCUNDE}
+      ${TRANSLUCID}
       // linii de hașură ancorate în obiect; se sting în gri cînd devin mai fine decît un pixel
       float linii(float s, float grosime) {
         float w = fwidth(s);
@@ -87,6 +119,7 @@ export function materialCladiri() {
       }
       void main() {
         if (ascuns(vStatus)) discard;
+        rarefiere(opacitateFocus(vLume, vInalt));
         vec3 n = normalize(vNormala);
         vec3 hirtie = vec3(0.86, 0.84, 0.79);
         vec3 cerneala = vec3(0.23, 0.22, 0.2);
@@ -135,10 +168,12 @@ export function materialContur() {
       varying float vInalt;
       ${CEATA}
       ${ASCUNDE}
+      ${TRANSLUCID}
       void main() {
         if (ascuns(vStatus)) discard;
+        float o = opacitateFocus(vLume, vInalt);
         vec3 c = mix(vec3(0.2, 0.19, 0.17), vec3(0.05), uNoapte);
-        gl_FragColor = vec4(aplicaCeata(c, vLume), uOpacitate);
+        gl_FragColor = vec4(aplicaCeata(c, vLume), uOpacitate * o * o);
       }`,
     transparent: true,
     depthWrite: false,

@@ -488,6 +488,11 @@ Integrat după cercetare:
   - Înainte, la 19:00 pe 17 dec., contorul sărea la 35, apoi scădea la fiecare scenă.
   - Contorul scade doar cînd utilizatorul mută ceasul înapoi (bara de timp, „Anteriorul”).
   - La fiecare nume afișat contorul crește cu unu, și în modul comemorativ, și la momentele din același minut care nu sînt momente-cheie (de exemplu C088, la 19:00).
+- **Clădirile care acoperă grupul din focus devin translucide** (`TRANSLUCID` în `cladiri.ts`):
+  - Afectează doar porțiunea dintre cameră și punctul privit: un con de la cameră spre țintă, cu margini moi.
+  - Efectul e o rarefiere în model Bayer, fără sortarea transparențelor, și se potrivește cu hașurile.
+  - Funcționează doar în scenă și atinge clădirile, volumele iconice și treptele.
+  - Exemplu: primul focus din Piața Traian (C105, 17 dec., 20:30), unde înainte un perete acoperea complet grupul.
 - **În scene sînt doar cei uciși în stradă** (decizia autorului proiectului, 16.12.2026):
   - Cei morți mai tîrziu la spital (`decedat_ulterior_spital` = da, 12 persoane) sînt numărați în contor și apar în „Cei căzuți”, dar fără pată și fără scenă.
   - Excluși din aplicație (`EXCLUSI` în `build_app_data.py`): Ion Moldovanu (26 dec., împușcat accidental), Sorin Savu (22 dec., sinucidere) și Mircea Blându (caz controversat).
