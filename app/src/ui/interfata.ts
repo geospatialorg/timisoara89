@@ -260,7 +260,6 @@ export class Interfata {
         <li>${a('https://github.com/mapbox/earcut', 'earcut')}: triangularea clădirilor, piețelor și apelor</li>
         <li>Web Audio API: sunetul scenelor, sintetizat în browser (fără înregistrări)</li>
         <li>Python, ${a('https://gdal.org', 'GDAL')}, GeoPandas și Shapely: prelucrarea datelor geografice și istorice</li>
-        <li>Stereo 70 (EPSG:3844): sistemul de coordonate al datelor</li>
       </ul>
       <h4 class="sectiune">Date</h4>
       <ul class="tehnologii">
